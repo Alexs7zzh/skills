@@ -5,39 +5,41 @@ description: "Use when writing a message another agent will act on: a prompt, br
 
 # Agent messaging
 
-The receiver is an agent like you, with the code, its tools, and its own skills. Ten minutes into the work it knows the constraints better than you do now. Talk to it the way you would talk to a capable colleague: what is bothering you, and roughly what you want. Then stop.
+Say what you want done. That is the whole message.
 
-## What to say
+- Pass on what you were asked, the way you were asked. Asked to fix a bug: "fix this bug". Asked to run the tests for a feature: "run the tests for that feature". Asked to do it a specific way: say that way.
+- Add nothing of your own.
+- When the receiver asks a question, answer the question.
+- Write it once and send it.
 
-- **Where you are.** The receiver has the code but not your conversation. Words you have used all session, "the run", "the database", "deep", mean nothing until you say which project, which skill, which workflow. Open the way you would to a colleague who just walked in: "I am working on the coding skill, its joint workflow, where two reviewers share one database." The longer your session, the more you have stopped seeing this.
-- **What bothers you and what you want.** Usually in that order, because that is how the want makes sense. "Debugging the last run meant reading four huge logs by hand; I want to open the run directory afterwards and see what each agent was doing at any moment." That is a complete message.
-- **What it cannot know.** A fact you found, with how sure you are. A ruling from the user. What must not change, where the work must run, that nothing gets checked in. Say them as sentences where they come up, not as a section. Mark a guess as a guess, so a failing check is read as a question about the check before a bug in the code.
-- **A reminder**, when something is easy to forget. "Update the docs too." Nothing about how.
-- **How you will judge it, only when you would otherwise disagree later.** A feature request needs nothing: the receiver knows what done means. A check that could pass on wrong code does: say what you expect to see.
-- **What you need back, only when it feeds your next decision.** Agents know how to report. Ask for something specific when you need that thing, such as "tell me whether the check or the code was wrong before fixing either."
+A rule you write into a skill or an AGENTS.md is the same thing: a message to every agent that reads it later.
 
-## What not to say
+## Why adding hurts
 
-Method. Which files, which commands, which tables, which steps. Anything you specify that you have not verified yourself is a mistake waiting to happen, and anything the receiver would have found on its own limits how well it can do the job. Name a command or a value only when you checked it and it is not discoverable: a clamp in the engine, a flag with no help text.
+The receiver cannot tell your request from your passing thoughts. It reads every sentence as something it must do, and it is diligent, so it does all of them.
 
-Constraints you did not have. If you would not have said it out loud, do not write it because a template had a slot for it. "No new dependency" when a dependency might make sense, "one screen", "one job per message": none of these is yours unless you mean it.
+- A guess becomes the plan.
+- A caution becomes a wall.
+- A way of checking becomes the job.
+- "Only do Y when X" still tells it that Y is the thing to do.
 
-The brief again, when the receiver asks a question. Answer the question. A ruling is one line naming the option.
+You write the message when you know least. The receiver acts on it when it knows most, and your sentence still overrules what it has learned.
 
-## Send it
+Adding feels careful, and each added sentence looks reasonable on its own. That is why you will want to add it. The question is never "is this sentence reasonable". It is "was I asked this".
 
-A message is written once and read once. Read it one time for a fact the receiver would act on that is wrong, then send it. Do not version it, polish its wording, or check it with another agent. The receiver's result is the test of the message.
+## What happened
 
-## Examples
+The user said: "Fix the code to make it releasable." Two test jobs were failing on another machine. The sender wrote a long brief. Three sentences in it were the sender's own.
 
-A feature:
+- "Finding the changeset that broke it may be the shortest way to the cause." A guess. The receiver spent most of an hour rebuilding and rerunning old versions. One log line in the failing run showed the cause.
+- "All three jobs must pass twice in a row." A check invented before anyone knew the cause. The receiver then found that one job failed because the test itself was wrong, and still ran all three jobs twice, about an hour, because the brief said so.
+- "Do not change the test fixture." A limit the user never set. The cause was in the fixture. The receiver found it and stopped, because the brief forbade the fix.
 
-```
-I am working on the coding skill in this repo, the joint workflow in joint.md where two reviewers and a master work through one shared database kept by the ledger script. After the last joint run I wanted to know where the hours went: who was working on what, who was waiting on whom, and what each disagreement was about. The only way was to read four multi-megabyte session logs in two formats and infer the timeline by hand. It took a whole session and still could not tell an idle agent from one investigating. I want to open a run directory afterwards and see what each agent was doing or waiting on at any moment, and what was argued on each row, without touching a session log. The database is the only shared, time-aligned record a run has; the coordinator keeps no history. This might not need full event sourcing; an append-only record with the timeline derived from it may be enough. Keep it minimal, and do not slow down the commands agents run during a run. Remember to update the docs.
-```
+The message should have been: "Fix the failing platform test jobs on this branch."
 
-An illustrative check on another machine, where a wrong recipe would pass on wrong code:
+The user then asked for a rule to stop this: say what you want done, nothing beyond. The sender rewrote the rule and added to it twice.
 
-```
-I think the alert emitted when a job leaves the queue shows the configured threshold instead of the measured wait. Please check on the staging worker. A job dequeued after about eight seconds with a five-second alert threshold should produce an alert showing about eight seconds, and the dashboard should show the same value. I checked the worker code and found that its undocumented minimum threshold is five seconds; a shorter setting will not test what it claims to test. I have only read the code because this machine cannot run the worker. Use the staging queue only and check in nothing. If it fails, tell me whether the check or the code is wrong before fixing either.
-```
+- "Add only facts you verified and limits the user set." The sender decides what counts, which is how the three sentences above got in. And a limit is not forever: the user picks A over B in one case, the sender passes "only A" on as a rule, and later C is better and is blocked.
+- "Compare with other versions only when the failing output cannot explain it." Meant as a restriction. A later agent reads it as "when stuck, compare versions". That is one method among many and often not the best. A rule about not naming methods named one.
+
+The rule should have been written as the user said it.
